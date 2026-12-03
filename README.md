@@ -4,15 +4,15 @@
   <img align="right" width="340" alt="Interactive 3D Structure of RG-II Monomer" src="modelm3_movie2-ezgif.com-resize.gif">
 </a>
 
-This repository contains atomistic parameters, topologies, coordinates, and simulation scripts for the monomeric form of **Rhamnogalacturonan-II (RG-II)**, one of the most structurally complex pectic polysaccharides in plant cell walls.
+This repo contains CHARMM forcefield parameters, topologies, coordinates, trajectories and simulation scripts for the monomeric form of **Rhamnogalacturonan-II (RG-II)**, one of the most structurally complex pectic polysaccharides in plant cell walls.
 
-**[Launch Interactive 3D Viewer](https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/)** *(Click image or link to rotate and zoom in 3D)*
+**[Launch Interactive 3D Viewer](https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/)** *(Click image or link to rotate and zoom-in 3D)*
 
 ---
 
-### Repository Structure
+### Contents
 
-Following standard CHARMM conventions, topology and parameter stream cards are organized under the `toppar/` directory:
+Following standard CHARMM conventions, topology and parameter stream cards are organized under the `rg2_toppar/` directory:
 
 ```text
 rg2_monomer_charmm_ff/
@@ -24,11 +24,16 @@ rg2_monomer_charmm_ff/
 ├── rg2_monomer_m3.pdb             # Coordinates of a frame satisfying all NOEs(PDB format)
 ├── rg2_monomer_m3_cluster1.dcd    # Trajectory containing most populus cluster (2504 frames) of RG-II monomer obtained from clustering analysis of the 300K REMD 18ns production simulation run.
 ├── rg2_monomer_m3_cluster1.pdb.gz # Most populus cluster (2504 frames) conformations in PDB format (zipped) 
+├── setup_rg2_monomer.str          # Stream file containing info to set-up CHARMM runs
 ├── charmm.inp                     # Sample CHARMM execution script
 ├── bio-pv.min.js                  # Java-script for 3-D molecule viewer
 ├── index.html                     # dev file for 3-D molecule viewer
 └── README.md                      # Repository documentation
 ```
+Running CHARMM simulations will require CGENFF and other standard Carbohydrate forcefield files which may be downloaded from:
+https://www.charmm.org/archive/charmm/resources/charmm-force-fields/
+
+
 
 <br clear="right"/>
 
@@ -36,7 +41,7 @@ rg2_monomer_charmm_ff/
 
 ### Quick Start (CHARMM Workflow)
 
-To set up and run energy evaluations or molecular dynamics in CHARMM, read the topology and parameter files sequentially from `toppar/`:
+To set up and run energy evaluations or molecular dynamics in CHARMM, read the topology and parameter files sequentially from `rg2_toppar/` and `toppar/` folders:
 
 ```charmm
 * CHARMM input script for RG-II monomer
@@ -50,8 +55,8 @@ read rtf card append name toppar/top_all36_cgenff.rtf
 read para card flex append name toppar/top_all36_cgenff.prm
 
 ! 2. Read RG-II specific topology and parameter patches
-read rtf card append name toppar/rg2_cgenff_monomer.rtf
-read para card flex append name toppar/rg2_cgenff_monomer.prm
+read rtf card append name rg2_toppar/rg2_cgenff_monomer.rtf
+read para card flex append name rg2_toppar/rg2_cgenff_monomer.prm
 
 ! 3. Load monomer PSF and coordinate structure
 read psf card name rg2_monomer_m4.psf
