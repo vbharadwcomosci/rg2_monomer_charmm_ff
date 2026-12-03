@@ -1,5 +1,3 @@
-*Note: the links and images in this document may point to external sources. Please review them before opening.*
-
 # Atomistic Configurational Ensemble of the Rhamnogalacturonan-II (RG-II) Monomer
 
 <a href="https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/">
