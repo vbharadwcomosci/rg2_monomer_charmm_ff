@@ -1,5 +1,7 @@
 # Atomistic configurational ensemble of the Rhamnogalacturonan-II (RG-II) Monomer
 
+[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)](https://github.io)
+
 This repo contains:
 
 1. CHARMM formatted force-field files for monomeric form of Rhamnogalacturonan-II (RG-II)
@@ -8,8 +10,6 @@ This repo contains:
   3. Standard CHARMM and CGENFF parameter files (top_all36_carb.prm and top_all36_cgenff.prm)
   4. PSF and PDB files of the RG-II monomeric structure (rg2_monomer_m4.psf, rg2_monomer_m4.pdb)
   5. A sample CHARMM input file (charmm.inp)
-
-[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)](https://github.io)
 
 **[Launch Interactive 3D Viewer](https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/)** *(Click image to rotate and zoom in 3D)*
 
