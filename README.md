@@ -10,7 +10,7 @@ This repo contains CHARMM forcefield parameters, topologies, coordinates, trajec
 
 ---
 
-### Contents
+### Repo Contents
 
 Following standard CHARMM conventions, topology and parameter stream cards are organized under the `rg2_toppar/` directory:
 
@@ -39,7 +39,7 @@ https://www.charmm.org/archive/charmm/resources/charmm-force-fields/
 
 ---
 
-### Quick Start (CHARMM Workflow)
+### Quick Start (Sample CHARMM Workflow)
 
 To set up and run energy evaluations or molecular dynamics in CHARMM, read the topology and parameter files sequentially from `rg2_toppar/` and `toppar/` folders:
 
