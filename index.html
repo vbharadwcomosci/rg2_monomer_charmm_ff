@@ -1,3 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RG-II Monomer Viewer</title>
+  <script src="bio-pv.min.js"></script>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #1e1e1e; }
+    #viewer {
+      width: 100vw;
+      height: 100vh;
+    }
+    #legend {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(30, 30, 30, 0.85);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      font-size: 13px;
+      line-height: 1.6;
+      z-index: 10;
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 8px;
+      vertical-align: middle;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="legend">
+    <strong>RG-II Carbons by Side Chain</strong><br>
+    <div><span class="swatch" style="background: rgb(255, 255, 0);"></span>Backbone (1–10)</div>
+    <div><span class="swatch" style="background: rgb(247, 144, 30);"></span>Side Chain A (13–20)</div>
+    <div><span class="swatch" style="background: rgb(102, 153, 0);"></span>Side Chain B (21–26)</div>
+    <div><span class="swatch" style="background: rgb(44, 172, 226);"></span>Side Chain C (27–28)</div>
+    <div><span class="swatch" style="background: rgb(0, 113, 187);"></span>Side Chain D (29–30)</div>
+    <div><span class="swatch" style="background: rgb(227, 200, 123);"></span>Side Chain E (11)</div>
+    <div><span class="swatch" style="background: rgb(191, 191, 191);"></span>Side Chain F (12)</div>
+  </div>
+
+  <div id="viewer"></div>
+  
   <script>
     var options = {
       width: 'auto',
