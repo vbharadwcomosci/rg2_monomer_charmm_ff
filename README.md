@@ -1,4 +1,4 @@
-# Atomistic configurational ensemble of the Rhamnogalacturonan-II Monomer
+# Atomistic configurational ensemble of the Rhamnogalacturonan-II (RG-II) Monomer
 CHARMM formatted force-field files for monomeric form of Rhamnogalacturonan-II (RG-II)
 
 This repository contains the following files.
