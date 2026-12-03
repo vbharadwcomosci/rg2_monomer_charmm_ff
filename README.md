@@ -1,6 +1,6 @@
 # Atomistic configurational ensemble of the Rhamnogalacturonan-II (RG-II) Monomer
 
-[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)](https://github.io)
+[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2-ezgif.com-resize.gif)](https://github.io)
 
 This repo contains:
 
