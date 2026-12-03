@@ -137,9 +137,3 @@ If you use these parameters, structures, or configurations in your published res
   url       = {https://doi.org/10.21203/rs.3.rs-3895487/v1}
 }
 ```
-
----
-
-## Questions & Feedback
-
-For questions regarding topology parameters, missing dihedrals, or coordinate files, please open an issue on the repository issue tracker.
