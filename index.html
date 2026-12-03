@@ -45,6 +45,7 @@
       flex-direction: column;
       gap: 8px;
       z-index: 10;
+      width: 220px;
     }
     #controls button, #controls select {
       background: #2d2d2d;
@@ -61,6 +62,23 @@
     #controls button.active {
       background: #0071bb;
       border-color: #2cace2;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px solid #444;
+      padding-top: 6px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #ccc;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
     }
     #atom-info {
       position: absolute;
@@ -97,6 +115,22 @@
     <button id="toggleHBtn" class="active">Hydrogens: Shown</button>
     <button id="toggleSpinBtn">Auto-Spin: Off</button>
     <button id="resetViewBtn">Reset Camera</button>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Heavy Bond Cutoff:</span>
+        <span id="heavyVal">2.10 Å</span>
+      </div>
+      <input type="range" id="heavyCutoffSlider" min="1.50" max="2.50" step="0.05" value="2.10">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>H-Bond Cutoff:</span>
+        <span id="hVal">1.30 Å</span>
+      </div>
+      <input type="range" id="hCutoffSlider" min="0.90" max="1.50" step="0.05" value="1.30">
+    </div>
   </div>
 
   <div id="atom-info">Initializing viewer...</div>
@@ -120,18 +154,22 @@
       viewer.resize(window.innerWidth, window.innerHeight);
     });
 
+    var rawPdbCache = '';
     var currentStructure = null;
     var showHydrogens = true;
     var isSpinning = false;
+    var heavyCutoff = 2.10;
+    var hCutoff = 1.30;
 
+    // Exact RG-II residue ranges
     var sidechainRanges = [
-      { name: 'Backbone (bb)', min: 1,  max: 10, rgb: [1.000, 1.000, 0.000] },
-      { name: 'Side Chain E',  min: 11, max: 11, rgb: [0.890, 0.784, 0.482] },
-      { name: 'Side Chain F',  min: 12, max: 12, rgb: [0.749, 0.749, 0.749] },
-      { name: 'Side Chain A',  min: 13, max: 20, rgb: [0.969, 0.565, 0.118] },
-      { name: 'Side Chain B',  min: 21, max: 26, rgb: [0.400, 0.600, 0.000] },
-      { name: 'Side Chain C',  min: 27, max: 28, rgb: [0.173, 0.675, 0.886] },
-      { name: 'Side Chain D',  min: 29, max: 30, rgb: [0.000, 0.443, 0.733] }
+      { name: 'Backbone (bb)', min: 1,  max: 10, rgb: [1.000, 1.000, 0.000] }, // yellow
+      { name: 'Side Chain E',  min: 11, max: 11, rgb: [0.890, 0.784, 0.482] }, // darkkhaki
+      { name: 'Side Chain F',  min: 12, max: 12, rgb: [0.749, 0.749, 0.749] }, // silver
+      { name: 'Side Chain A',  min: 13, max: 20, rgb: [0.969, 0.565, 0.118] }, // dark orange
+      { name: 'Side Chain B',  min: 21, max: 26, rgb: [0.400, 0.600, 0.000] }, // olivedrab
+      { name: 'Side Chain C',  min: 27, max: 28, rgb: [0.173, 0.675, 0.886] }, // deepskyblue
+      { name: 'Side Chain D',  min: 29, max: 30, rgb: [0.000, 0.443, 0.733] }  // steelblue
     ];
     var defaultCarbonColor = [0.65, 0.65, 0.65];
 
@@ -176,7 +214,8 @@
       });
     }
 
-    function prepareCharmmPdb(pdbText) {
+    // Center coordinates around (0,0,0), fix blank element cols, and generate CONECT records using current cutoffs
+    function prepareCharmmPdb(pdbText, maxHeavyDist, maxHDist) {
       var lines = pdbText.split(/\r?\n/);
       var sumX = 0, sumY = 0, sumZ = 0, count = 0;
       var parsedAtoms = [];
@@ -224,7 +263,11 @@
           orig.substring(54, 76) + elemStr + orig.substring(78);
       }
 
+      var heavyDistSq = maxHeavyDist * maxHeavyDist;
+      var hDistSq = maxHDist * maxHDist;
       var bondMap = {};
+      var totalBonds = 0;
+
       for (var i = 0; i < parsedAtoms.length; i++) {
         var a1 = parsedAtoms[i];
         var isH1 = (a1.elem === 'H');
@@ -237,19 +280,21 @@
           var dy = a1.y - a2.y;
           var dz = a1.z - a2.z;
           var distSq = dx * dx + dy * dy + dz * dz;
-          var maxDistSq = (isH1 || isH2) ? 1.5625 : 3.8025;
+          var maxDistSq = (isH1 || isH2) ? hDistSq : heavyDistSq;
 
           if (distSq <= maxDistSq) {
             if (!bondMap[a1.serial]) bondMap[a1.serial] = [];
             if (!bondMap[a2.serial]) bondMap[a2.serial] = [];
             bondMap[a1.serial].push(a2.serial);
             bondMap[a2.serial].push(a1.serial);
+            totalBonds++;
           }
         }
       }
 
       outLines = outLines.filter(function(l) { return !l.startsWith('END'); });
 
+      // Write fresh CONECT lines for every group of up to 4 neighbors so no bonds are dropped
       Object.keys(bondMap).forEach(function(sKey) {
         var sNum = parseInt(sKey, 10);
         var neighbors = bondMap[sKey];
@@ -264,6 +309,7 @@
 
       return {
         atomCount: count,
+        bondCount: totalBonds,
         text: outLines.join('\n')
       };
     }
@@ -273,6 +319,19 @@
       viewer.centerOn(currentStructure);
       viewer.autoZoom();
       viewer.requestRedraw();
+    }
+
+    function rebuildFromCache(recenter) {
+      if (!rawPdbCache) return;
+      var processed = prepareCharmmPdb(rawPdbCache, heavyCutoff, hCutoff);
+      if (processed.atomCount === 0) {
+        throw new Error('0 ATOM lines found in file');
+      }
+      currentStructure = pv.io.pdb(processed.text, { connect: true });
+      renderMolecule(recenter);
+      var filename = document.getElementById('pdbSelect').value;
+      infoEl.textContent =
+        'Loaded ' + filename + ' (' + processed.atomCount + ' atoms, ' + processed.bondCount + ' bonds) — Click any atom to inspect';
     }
 
     function renderMolecule(recenter) {
@@ -313,14 +372,8 @@
           return res.text();
         })
         .then(function(rawText) {
-          var processed = prepareCharmmPdb(rawText);
-          if (processed.atomCount === 0) {
-            throw new Error('0 ATOM lines found in file');
-          }
-          currentStructure = pv.io.pdb(processed.text, { connect: true });
-          renderMolecule(true);
-          infoEl.textContent =
-            'Loaded ' + filename + ' (' + processed.atomCount + ' atoms) — Click any atom to inspect';
+          rawPdbCache = rawText;
+          rebuildFromCache(true);
         })
         .catch(function(err) {
           console.error(err);
@@ -371,6 +424,19 @@
       loadPdbFile(this.value);
     });
 
+    document.getElementById('heavyCutoffSlider').addEventListener('input', function() {
+      heavyCutoff = parseFloat(this.value);
+      document.getElementById('heavyVal').textContent = heavyCutoff.toFixed(2) + ' Å';
+      rebuildFromCache(false);
+    });
+
+    document.getElementById('hCutoffSlider').addEventListener('input', function() {
+      hCutoff = parseFloat(this.value);
+      document.getElementById('hVal').textContent = hCutoff.toFixed(2) + ' Å';
+      rebuildFromCache(false);
+    });
+
+    // Initial load
     loadPdbFile('rg2_monomer_m3.pdb');
   </script>
 
