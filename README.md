@@ -9,7 +9,7 @@ This repo contains:
   4. PSF and PDB files of the RG-II monomeric structure (rg2_monomer_m4.psf, rg2_monomer_m4.pdb)
   5. A sample CHARMM input file (charmm.inp)
 
-[![Interactive 3D Structure of RG-II Monomer](rg2_preview.png)](https://github.io)
+[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)](https://github.io)
 
 **[Launch Interactive 3D Viewer](https://github.io)** *(Click image to rotate and zoom in 3D)*
 
