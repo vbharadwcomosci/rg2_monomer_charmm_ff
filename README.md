@@ -9,8 +9,8 @@ This repo contains:
   4. PSF and PDB files of the RG-II monomeric structure (rg2_monomer_m4.psf, rg2_monomer_m4.pdb)
   5. A sample CHARMM input file (charmm.inp)
 
-[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)]([https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/])
+[![Interactive 3D Structure of RG-II Monomer](modelm3_movie2.gif)](https://github.io)
 
-**[Launch Interactive 3D Viewer]([https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/])** *(Click image to rotate and zoom in 3D)*
+**[Launch Interactive 3D Viewer](https://github.io)** *(Click image to rotate and zoom in 3D)*
 
 Please see following pre-print for more information: Koj, S.; Bu, L.; Crowley, M. F.; Sharma, D.; Urbanowicz, B. R.; O’Neill, M. A.; Pena, M. J.; Bharadwaj, V. S. Probing Sequence-Structure Paradigms in Complex Carbohydrates – A Case Study on Rhamnogalacturonan-II. https://doi.org/10.21203/rs.3.rs-3895487/v1.
