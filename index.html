@@ -45,7 +45,6 @@
       flex-direction: column;
       gap: 8px;
       z-index: 10;
-      min-width: 215px;
     }
     #controls button, #controls select {
       background: #2d2d2d;
@@ -63,23 +62,6 @@
       background: #0071bb;
       border-color: #2cace2;
     }
-    .slider-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 4px;
-      border-top: 1px solid #444;
-    }
-    .slider-group label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #ddd;
-    }
-    .slider-group input[type="range"] {
-      width: 100%;
-      cursor: pointer;
-    }
     #atom-info {
       position: absolute;
       bottom: 16px;
@@ -90,6 +72,20 @@
       border-radius: 6px;
       border: 1px solid #444;
       font-size: 13px;
+      z-index: 10;
+    }
+    #disclaimer {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(30, 30, 30, 0.88);
+      color: #ccc;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      font-size: 12px;
+      max-width: 340px;
+      line-height: 1.4;
       z-index: 10;
     }
   </style>
@@ -115,31 +111,23 @@
     <button id="toggleHBtn" class="active">Hydrogens: Shown</button>
     <button id="toggleSpinBtn">Auto-Spin: Off</button>
     <button id="resetViewBtn">Reset Camera</button>
-
-    <div class="slider-group">
-      <label for="heavyCutoffSlider">
-        <span>Heavy Bond Cutoff:</span>
-        <span id="heavyCutoffVal">2.10 Å</span>
-      </label>
-      <input type="range" id="heavyCutoffSlider" min="1.50" max="2.50" step="0.05" value="2.10">
-    </div>
-
-    <div class="slider-group">
-      <label for="hCutoffSlider">
-        <span>H-Bond Cutoff:</span>
-        <span id="hCutoffVal">1.30 Å</span>
-      </label>
-      <input type="range" id="hCutoffSlider" min="0.90" max="1.50" step="0.05" value="1.30">
-    </div>
   </div>
 
   <div id="atom-info">Initializing viewer...</div>
+
+  <div id="disclaimer">
+    For the best viewing experience user is encouraged to download the pdb and visualize it in Pymol or VMD.
+  </div>
 
   <div id="viewer"></div>
 
   <script>
     var viewerEl = document.getElementById('viewer');
     var infoEl = document.getElementById('atom-info');
+
+    // Locked bond distance cutoffs (in Angstroms)
+    var HEAVY_BOND_CUTOFF = 1.60;
+    var H_BOND_CUTOFF = 1.60;
 
     var options = {
       width: window.innerWidth,
@@ -155,11 +143,9 @@
     });
 
     var currentStructure = null;
-    var parsedAtomsList = [];
+    var parsedAtomList = [];
     var showHydrogens = true;
     var isSpinning = false;
-    var heavyCutoff = 2.10;
-    var hCutoff = 1.30;
 
     // Exact RG-II residue ranges
     var sidechainRanges = [
@@ -183,29 +169,30 @@
       return { name: 'Other', rgb: defaultCarbonColor };
     }
 
-    function getAtomColorRGB(elem, name, resid) {
+    function getAtomRgb(elem, name, resid) {
       if (elem === 'O' || name.startsWith('O')) {
-        return [0.90, 0.10, 0.10];
+        return [0.90, 0.10, 0.10, 1.0]; // Red
       } else if (elem === 'H' || name.startsWith('H')) {
-        return [1.00, 1.00, 1.00];
+        return [1.00, 1.00, 1.00, 1.0]; // White
       } else if (elem === 'C' || name.startsWith('C')) {
-        return getRegionByResid(resid).rgb;
+        var rgb = getRegionByResid(resid).rgb;
+        return [rgb[0], rgb[1], rgb[2], 1.0];
       } else {
-        return [0.20, 0.20, 0.90];
+        return [0.20, 0.20, 0.90, 1.0]; // Blue/Other
       }
     }
 
     function colorCarbonsByResid() {
       return new pv.color.ColorOp(function(atom, out, index) {
-        var rgb = getAtomColorRGB(atom.element(), atom.name(), atom.residue().num());
-        out[index + 0] = rgb[0];
-        out[index + 1] = rgb[1];
-        out[index + 2] = rgb[2];
-        out[index + 3] = 1.0;
+        var rgba = getAtomRgb(atom.element(), atom.name(), atom.residue().num());
+        out[index + 0] = rgba[0];
+        out[index + 1] = rgba[1];
+        out[index + 2] = rgba[2];
+        out[index + 3] = rgba[3];
       });
     }
 
-    // Center coordinates around (0,0,0), fix blank element cols, and cache atom coordinates
+    // Center coordinates around (0,0,0) and populate missing element columns
     function prepareCharmmPdb(pdbText) {
       var lines = pdbText.split(/\r?\n/);
       var sumX = 0, sumY = 0, sumZ = 0, count = 0;
@@ -214,7 +201,6 @@
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i];
         if (line.startsWith('ATOM  ') || line.startsWith('HETATM')) {
-          var serial = parseInt(line.substring(6, 11).trim(), 10);
           var atomName = line.substring(12, 16).trim();
           var resid = parseInt(line.substring(22, 26).trim(), 10);
           var x = parseFloat(line.substring(30, 38));
@@ -227,10 +213,9 @@
             sumX += x; sumY += y; sumZ += z; count++;
             atoms.push({
               lineIndex: i,
-              serial: isNaN(serial) ? count : serial,
               name: atomName,
-              elem: elem,
               resid: isNaN(resid) ? 0 : resid,
+              elem: elem,
               x: x, y: y, z: z
             });
           }
@@ -244,20 +229,18 @@
       var outLines = lines.slice();
       for (var k = 0; k < atoms.length; k++) {
         var a = atoms[k];
-        a.cx = a.x - cx;
-        a.cy = a.y - cy;
-        a.cz = a.z - cz;
+        a.x -= cx;
+        a.y -= cy;
+        a.z -= cz;
 
         var orig = outLines[a.lineIndex].padEnd(80, ' ');
-        var serialStr = String(a.serial).padStart(5, ' ');
-        var xStr = a.cx.toFixed(3).padStart(8, ' ');
-        var yStr = a.cy.toFixed(3).padStart(8, ' ');
-        var zStr = a.cz.toFixed(3).padStart(8, ' ');
+        var xStr = a.x.toFixed(3).padStart(8, ' ');
+        var yStr = a.y.toFixed(3).padStart(8, ' ');
+        var zStr = a.z.toFixed(3).padStart(8, ' ');
         var elemStr = a.elem.padStart(2, ' ');
 
         outLines[a.lineIndex] =
-          orig.substring(0, 6) + serialStr +
-          orig.substring(11, 30) + xStr + yStr + zStr +
+          orig.substring(0, 30) + xStr + yStr + zStr +
           orig.substring(54, 76) + elemStr + orig.substring(78);
       }
 
@@ -268,53 +251,48 @@
       };
     }
 
-    // Draw two-tone covalent bond cylinders directly using customMesh so distance cutoffs are strictly honored
+    // Draw two-tone covalent bond cylinders directly via customMesh using locked cutoffs
     function drawBondCylinders() {
       viewer.rm('rg2_bonds');
-      if (!parsedAtomsList.length) return;
+      if (!parsedAtomList.length) return;
 
+      var heavyCutSq = HEAVY_BOND_CUTOFF * HEAVY_BOND_CUTOFF;
+      var hCutSq = H_BOND_CUTOFF * H_BOND_CUTOFF;
       var mesh = viewer.customMesh('rg2_bonds');
-      var heavySq = heavyCutoff * heavyCutoff;
-      var hSq = hCutoff * hCutoff;
-      var stickRadius = 0.14;
-      var bondCount = 0;
 
-      for (var i = 0; i < parsedAtomsList.length; i++) {
-        var a1 = parsedAtomsList[i];
+      for (var i = 0; i < parsedAtomList.length; i++) {
+        var a1 = parsedAtomList[i];
         var isH1 = (a1.elem === 'H' || a1.name.startsWith('H'));
         if (!showHydrogens && isH1) continue;
 
-        for (var j = i + 1; j < parsedAtomsList.length; j++) {
-          var a2 = parsedAtomsList[j];
+        for (var j = i + 1; j < parsedAtomList.length; j++) {
+          var a2 = parsedAtomList[j];
           var isH2 = (a2.elem === 'H' || a2.name.startsWith('H'));
           if (!showHydrogens && isH2) continue;
           if (isH1 && isH2) continue;
 
-          var dx = a1.cx - a2.cx;
-          var dy = a1.cy - a2.cy;
-          var dz = a1.cz - a2.cz;
+          var dx = a1.x - a2.x;
+          var dy = a1.y - a2.y;
+          var dz = a1.z - a2.z;
           var distSq = dx * dx + dy * dy + dz * dz;
-          var cutoffSq = (isH1 || isH2) ? hSq : heavySq;
+          var maxDistSq = (isH1 || isH2) ? hCutSq : heavyCutSq;
 
-          if (distSq <= cutoffSq) {
-            var p1 = [a1.cx, a1.cy, a1.cz];
-            var p2 = [a2.cx, a2.cy, a2.cz];
+          if (distSq <= maxDistSq) {
+            var p1 = [a1.x, a1.y, a1.z];
+            var p2 = [a2.x, a2.y, a2.z];
             var mid = [
-              0.5 * (a1.cx + a2.cx),
-              0.5 * (a1.cy + a2.cy),
-              0.5 * (a1.cz + a2.cz)
+              (a1.x + a2.x) * 0.5,
+              (a1.y + a2.y) * 0.5,
+              (a1.z + a2.z) * 0.5
             ];
+            var c1 = getAtomRgb(a1.elem, a1.name, a1.resid);
+            var c2 = getAtomRgb(a2.elem, a2.name, a2.resid);
 
-            var c1 = getAtomColorRGB(a1.elem, a1.name, a1.resid);
-            var c2 = getAtomColorRGB(a2.elem, a2.name, a2.resid);
-
-            mesh.addTube(p1, mid, stickRadius, { cap: false, color: c1 });
-            mesh.addTube(mid, p2, stickRadius, { cap: false, color: c2 });
-            bondCount++;
+            mesh.addTube(p1, mid, 0.14, { cap: true, color: c1 });
+            mesh.addTube(mid, p2, 0.14, { cap: true, color: c2 });
           }
         }
       }
-      return bondCount;
     }
 
     function fitCamera() {
@@ -363,7 +341,7 @@
           if (processed.atomCount === 0) {
             throw new Error('0 ATOM lines found in file');
           }
-          parsedAtomsList = processed.atoms;
+          parsedAtomList = processed.atoms;
           currentStructure = pv.io.pdb(processed.text, { connect: false });
           renderMolecule(true);
           infoEl.textContent =
@@ -418,21 +396,6 @@
       loadPdbFile(this.value);
     });
 
-    document.getElementById('heavyCutoffSlider').addEventListener('input', function() {
-      heavyCutoff = parseFloat(this.value);
-      document.getElementById('heavyCutoffVal').textContent = heavyCutoff.toFixed(2) + ' Å';
-      drawBondCylinders();
-      viewer.requestRedraw();
-    });
-
-    document.getElementById('hCutoffSlider').addEventListener('input', function() {
-      hCutoff = parseFloat(this.value);
-      document.getElementById('hCutoffVal').textContent = hCutoff.toFixed(2) + ' Å';
-      drawBondCylinders();
-      viewer.requestRedraw();
-    });
-
-    // Initial load
     loadPdbFile('rg2_monomer_m3.pdb');
   </script>
 
