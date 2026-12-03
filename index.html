@@ -37,13 +37,13 @@
 
   <div id="legend">
     <strong>RG-II Carbons by Side Chain</strong><br>
-    <div><span class="swatch" style="background: rgb(0, 191, 191);"></span>Backbone (1–10)</div>
-    <div><span class="swatch" style="background: rgb(31, 120, 180);"></span>Side Chain A (13–20)</div>
-    <div><span class="swatch" style="background: rgb(51, 160, 44);"></span>Side Chain B (21–26)</div>
-    <div><span class="swatch" style="background: rgb(255, 128, 0);"></span>Side Chain C (27–28)</div>
-    <div><span class="swatch" style="background: rgb(153, 79, 163);"></span>Side Chain D (29–30)</div>
-    <div><span class="swatch" style="background: rgb(230, 217, 51);"></span>Side Chain E (11)</div>
-    <div><span class="swatch" style="background: rgb(242, 115, 179);"></span>Side Chain F (12)</div>
+    <div><span class="swatch" style="background: rgb(255, 255, 0);"></span>Backbone (1–10)</div>
+    <div><span class="swatch" style="background: rgb(247, 144, 30);"></span>Side Chain A (13–20)</div>
+    <div><span class="swatch" style="background: rgb(102, 153, 0);"></span>Side Chain B (21–26)</div>
+    <div><span class="swatch" style="background: rgb(44, 172, 226);"></span>Side Chain C (27–28)</div>
+    <div><span class="swatch" style="background: rgb(0, 113, 187);"></span>Side Chain D (29–30)</div>
+    <div><span class="swatch" style="background: rgb(227, 200, 123);"></span>Side Chain E (11)</div>
+    <div><span class="swatch" style="background: rgb(191, 191, 191);"></span>Side Chain F (12)</div>
   </div>
 
   <div id="viewer"></div>
@@ -60,13 +60,13 @@
 
     // Exact RG-II residue ranges
     var sidechainRanges = [
-      { name: 'bb', min: 1,  max: 10, rgb: [0.00, 0.75, 0.75] }, // Cyan
-      { name: 'E',  min: 11, max: 11, rgb: [0.90, 0.85, 0.20] }, // Yellow
-      { name: 'F',  min: 12, max: 12, rgb: [0.95, 0.45, 0.70] }, // Pink
-      { name: 'A',  min: 13, max: 20, rgb: [0.12, 0.47, 0.71] }, // Blue
-      { name: 'B',  min: 21, max: 26, rgb: [0.20, 0.63, 0.17] }, // Green
-      { name: 'C',  min: 27, max: 28, rgb: [1.00, 0.50, 0.00] }, // Orange
-      { name: 'D',  min: 29, max: 30, rgb: [0.60, 0.31, 0.64] }  // Purple
+      { name: 'bb', min: 1,  max: 10, rgb: [0.00, 0.75, 0.75] }, // yellow 
+      { name: 'E',  min: 11, max: 11, rgb: [0.89, 0.784, 0.482] }, // darkkhaki e3c87bff
+      { name: 'F',  min: 12, max: 12, rgb: [0.749, 0.749, 0.749] }, // silver bfbfbfff
+      { name: 'A',  min: 13, max: 20, rgb: [0.969, 0.565, 0.118] }, // dark orange f7901eff
+      { name: 'B',  min: 21, max: 26, rgb: [0.20, 0.63, 0.17] }, // olivedrab 669900ff
+      { name: 'C',  min: 27, max: 28, rgb: [0.173, 0.675, 0.886] }, // deepskyblue 2cace2ff
+      { name: 'D',  min: 29, max: 30, rgb: [0, 0.443, 0.733, 0.992] }  // steelblue 0071bbfd
     ];
     var defaultCarbonColor = [0.65, 0.65, 0.65]; // Grey fallback
 
