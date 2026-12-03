@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
   <title>RG-II Monomer Viewer</title>
   <script src="bio-pv.min.js"></script>
   <style>
-    body { margin: 0; font-family: sans-serif; background: #1e1e1e; overflow: hidden; }
+    body { margin: 0; font-family: sans-serif; background: #1e1e1e; }
     #viewer {
       width: 100vw;
       height: 100vh;
@@ -15,7 +14,7 @@
       position: absolute;
       top: 16px;
       left: 16px;
-      background: rgba(30, 30, 30, 0.88);
+      background: rgba(30, 30, 30, 0.85);
       color: #fff;
       padding: 12px 16px;
       border-radius: 6px;
@@ -32,49 +31,6 @@
       vertical-align: middle;
       border-radius: 2px;
     }
-    #controls {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      background: rgba(30, 30, 30, 0.88);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 6px;
-      border: 1px solid #444;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 10;
-    }
-    #controls button, #controls select {
-      background: #2d2d2d;
-      color: #fff;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    #controls button:hover, #controls select:hover {
-      background: #3d3d3d;
-    }
-    #controls button.active {
-      background: #0071bb;
-      border-color: #2cace2;
-    }
-    #atom-info {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      background: rgba(30, 30, 30, 0.88);
-      color: #eee;
-      padding: 8px 14px;
-      border-radius: 6px;
-      border: 1px solid #444;
-      font-size: 13px;
-      z-index: 10;
-    }
   </style>
 </head>
 <body>
@@ -90,60 +46,38 @@
     <div><span class="swatch" style="background: rgb(191, 191, 191);"></span>Side Chain F (12)</div>
   </div>
 
-  <div id="controls">
-    <label for="pdbSelect" style="font-weight: bold;">Structure File:</label>
-    <select id="pdbSelect">
-      <option value="rg2_monomer_m3.pdb" selected>rg2_monomer_m3.pdb</option>
-    </select>
-    <button id="toggleHBtn" class="active">Hydrogens: Shown</button>
-    <button id="toggleSpinBtn">Auto-Spin: Off</button>
-    <button id="resetViewBtn">Reset Camera</button>
-  </div>
-
-  <div id="atom-info">Initializing viewer...</div>
-
   <div id="viewer"></div>
 
   <script>
-    var viewerEl = document.getElementById('viewer');
-    var infoEl = document.getElementById('atom-info');
-
     var options = {
-      width: window.innerWidth,
-      height: window.innerHeight,
+      width: 'auto',
+      height: 'auto',
       antialias: true,
       quality: 'medium',
       background: '#1e1e1e'
     };
-    var viewer = pv.Viewer(viewerEl, options);
+    var viewer = pv.Viewer(document.getElementById('viewer'), options);
 
-    window.addEventListener('resize', function() {
-      viewer.resize(window.innerWidth, window.innerHeight);
-    });
-
-    var currentStructure = null;
-    var showHydrogens = true;
-    var isSpinning = false;
-
+    // Exact RG-II residue ranges
     var sidechainRanges = [
-      { name: 'Backbone (bb)', min: 1,  max: 10, rgb: [1.000, 1.000, 0.000] },
-      { name: 'Side Chain E',  min: 11, max: 11, rgb: [0.890, 0.784, 0.482] },
-      { name: 'Side Chain F',  min: 12, max: 12, rgb: [0.749, 0.749, 0.749] },
-      { name: 'Side Chain A',  min: 13, max: 20, rgb: [0.969, 0.565, 0.118] },
-      { name: 'Side Chain B',  min: 21, max: 26, rgb: [0.400, 0.600, 0.000] },
-      { name: 'Side Chain C',  min: 27, max: 28, rgb: [0.173, 0.675, 0.886] },
-      { name: 'Side Chain D',  min: 29, max: 30, rgb: [0.000, 0.443, 0.733] }
+      { name: 'bb', min: 1,  max: 10, rgb: [1.00, 1.00, 0.0] }, // yellow 
+      { name: 'E',  min: 11, max: 11, rgb: [0.89, 0.784, 0.482] }, // darkkhaki e3c87bff
+      { name: 'F',  min: 12, max: 12, rgb: [0.749, 0.749, 0.749] }, // silver bfbfbfff
+      { name: 'A',  min: 13, max: 20, rgb: [0.969, 0.565, 0.118] }, // dark orange f7901eff
+      { name: 'B',  min: 21, max: 26, rgb: [0.40, 0.60, 0.0] }, // olivedrab 669900ff
+      { name: 'C',  min: 27, max: 28, rgb: [0.173, 0.675, 0.886] }, // deepskyblue 2cace2ff
+      { name: 'D',  min: 29, max: 30, rgb: [0, 0.443, 0.733] }  // steelblue 0071bbfd
     ];
-    var defaultCarbonColor = [0.65, 0.65, 0.65];
+    var defaultCarbonColor = [0.65, 0.65, 0.65]; // Grey fallback
 
-    function getRegionByResid(resid) {
+    function getCarbonColorByResid(resid) {
       for (var i = 0; i < sidechainRanges.length; i++) {
         var range = sidechainRanges[i];
         if (resid >= range.min && resid <= range.max) {
-          return range;
+          return range.rgb;
         }
       }
-      return { name: 'Other', rgb: defaultCarbonColor };
+      return defaultCarbonColor;
     }
 
     function colorCarbonsByResid() {
@@ -152,23 +86,27 @@
         var name = atom.name();
 
         if (elem === 'O' || name.startsWith('O')) {
+          // Red for Oxygen
           out[index + 0] = 0.90;
           out[index + 1] = 0.10;
           out[index + 2] = 0.10;
           out[index + 3] = 1.0;
         } else if (elem === 'H' || name.startsWith('H')) {
+          // White for Hydrogen
           out[index + 0] = 1.00;
           out[index + 1] = 1.00;
           out[index + 2] = 1.00;
           out[index + 3] = 1.0;
         } else if (elem === 'C' || name.startsWith('C')) {
+          // Color Carbon by residue ID (resid)
           var resid = atom.residue().num();
-          var rgb = getRegionByResid(resid).rgb;
+          var rgb = getCarbonColorByResid(resid);
           out[index + 0] = rgb[0];
           out[index + 1] = rgb[1];
           out[index + 2] = rgb[2];
           out[index + 3] = 1.0;
         } else {
+          // Other atoms (e.g., Nitrogen, Boron)
           out[index + 0] = 0.20;
           out[index + 1] = 0.20;
           out[index + 2] = 0.90;
@@ -177,202 +115,13 @@
       });
     }
 
-    function prepareCharmmPdb(pdbText) {
-      var lines = pdbText.split(/\r?\n/);
-      var sumX = 0, sumY = 0, sumZ = 0, count = 0;
-      var parsedAtoms = [];
-
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i];
-        if (line.startsWith('ATOM  ') || line.startsWith('HETATM')) {
-          var serial = parseInt(line.substring(6, 11).trim(), 10);
-          var atomName = line.substring(12, 16).trim();
-          var x = parseFloat(line.substring(30, 38));
-          var y = parseFloat(line.substring(38, 46));
-          var z = parseFloat(line.substring(46, 54));
-          var cleaned = atomName.replace(/^[0-9]+/, '');
-          var elem = cleaned.charAt(0).toUpperCase();
-
-          if (!isNaN(x) && !isNaN(y) && !isNaN(z)) {
-            sumX += x; sumY += y; sumZ += z; count++;
-            parsedAtoms.push({
-              lineIndex: i,
-              serial: isNaN(serial) ? count : serial,
-              elem: elem,
-              x: x, y: y, z: z
-            });
-          }
-        }
-      }
-
-      var cx = count > 0 ? sumX / count : 0;
-      var cy = count > 0 ? sumY / count : 0;
-      var cz = count > 0 ? sumZ / count : 0;
-
-      var outLines = lines.slice();
-      for (var k = 0; k < parsedAtoms.length; k++) {
-        var a = parsedAtoms[k];
-        var orig = outLines[a.lineIndex].padEnd(80, ' ');
-        var serialStr = String(a.serial).padStart(5, ' ');
-        var xStr = (a.x - cx).toFixed(3).padStart(8, ' ');
-        var yStr = (a.y - cy).toFixed(3).padStart(8, ' ');
-        var zStr = (a.z - cz).toFixed(3).padStart(8, ' ');
-        var elemStr = a.elem.padStart(2, ' ');
-
-        outLines[a.lineIndex] =
-          orig.substring(0, 6) + serialStr +
-          orig.substring(11, 30) + xStr + yStr + zStr +
-          orig.substring(54, 76) + elemStr + orig.substring(78);
-      }
-
-      var bondMap = {};
-      for (var i = 0; i < parsedAtoms.length; i++) {
-        var a1 = parsedAtoms[i];
-        var isH1 = (a1.elem === 'H');
-        for (var j = i + 1; j < parsedAtoms.length; j++) {
-          var a2 = parsedAtoms[j];
-          var isH2 = (a2.elem === 'H');
-          if (isH1 && isH2) continue;
-
-          var dx = a1.x - a2.x;
-          var dy = a1.y - a2.y;
-          var dz = a1.z - a2.z;
-          var distSq = dx * dx + dy * dy + dz * dz;
-          var maxDistSq = (isH1 || isH2) ? 1.5625 : 3.8025;
-
-          if (distSq <= maxDistSq) {
-            if (!bondMap[a1.serial]) bondMap[a1.serial] = [];
-            if (!bondMap[a2.serial]) bondMap[a2.serial] = [];
-            bondMap[a1.serial].push(a2.serial);
-            bondMap[a2.serial].push(a1.serial);
-          }
-        }
-      }
-
-      outLines = outLines.filter(function(l) { return !l.startsWith('END'); });
-
-      Object.keys(bondMap).forEach(function(sKey) {
-        var sNum = parseInt(sKey, 10);
-        var neighbors = bondMap[sKey];
-        for (var idx = 0; idx < neighbors.length; idx += 4) {
-          var chunk = neighbors.slice(idx, idx + 4);
-          var conectLine = 'CONECT' + String(sNum).padStart(5, ' ') +
-            chunk.map(function(n) { return String(n).padStart(5, ' '); }).join('');
-          outLines.push(conectLine);
-        }
-      });
-      outLines.push('END');
-
-      return {
-        atomCount: count,
-        text: outLines.join('\n')
-      };
-    }
-
-    function fitCamera() {
-      if (!currentStructure) return;
-      viewer.centerOn(currentStructure);
-      viewer.autoZoom();
-      viewer.requestRedraw();
-    }
-
-    function renderMolecule(recenter) {
-      if (!currentStructure) return;
-      viewer.rm('rg2');
-      viewer.rm('rg2_atoms');
-
-      var viewToRender = showHydrogens
-        ? currentStructure
-        : currentStructure.atomSelect(function(atom) {
-            return atom.element() !== 'H' && !atom.name().startsWith('H');
-          });
-
-      viewer.ballsAndSticks('rg2', viewToRender, {
+    pv.io.fetchPdb('rg2_monomer_m3.pdb', function(structure) {
+      viewer.ballsAndSticks('rg2', structure, {
         color: colorCarbonsByResid()
       });
-
-      viewer.spheres('rg2_atoms', viewToRender, {
-        color: colorCarbonsByResid(),
-        radiusMultiplier: 0.25
-      });
-
-      if (recenter) {
-        fitCamera();
-        setTimeout(fitCamera, 150);
-      } else {
-        viewer.requestRedraw();
-      }
-    }
-
-    function loadPdbFile(filename) {
-      viewer.rm('pickedLabel');
-      infoEl.textContent = 'Loading ' + filename + '...';
-
-      fetch(filename)
-        .then(function(res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.text();
-        })
-        .then(function(rawText) {
-          var processed = prepareCharmmPdb(rawText);
-          if (processed.atomCount === 0) {
-            throw new Error('0 ATOM lines found in file');
-          }
-          currentStructure = pv.io.pdb(processed.text, { connect: true });
-          renderMolecule(true);
-          infoEl.textContent =
-            'Loaded ' + filename + ' (' + processed.atomCount + ' atoms) — Click any atom to inspect';
-        })
-        .catch(function(err) {
-          console.error(err);
-          infoEl.textContent = 'Error loading ' + filename + ': ' + err.message;
-        });
-    }
-
-    viewer.addListener('click', function(picked) {
-      viewer.rm('pickedLabel');
-      if (!picked || !picked.target() || typeof picked.target().residue !== 'function') {
-        infoEl.textContent = 'Click any atom to inspect its sugar residue & side chain';
-        viewer.requestRedraw();
-        return;
-      }
-
-      var atom = picked.target();
-      var res = atom.residue();
-      var region = getRegionByResid(res.num());
-      var labelText = region.name + ' | ' + res.name() + ' ' + res.num() + ' (' + atom.name() + ')';
-
-      viewer.label('pickedLabel', labelText, atom.pos(), {
-        fontSize: 14,
-        fontColor: '#ffffff',
-        backgroundAlpha: 0.75,
-        backgroundColor: '#111111'
-      });
-      infoEl.textContent = 'Selected: ' + labelText;
-      viewer.requestRedraw();
+      viewer.centerOn(structure);
+      viewer.autoZoom();
     });
-
-    document.getElementById('toggleHBtn').addEventListener('click', function() {
-      showHydrogens = !showHydrogens;
-      this.textContent = showHydrogens ? 'Hydrogens: Shown' : 'Hydrogens: Hidden';
-      this.classList.toggle('active', showHydrogens);
-      renderMolecule(false);
-    });
-
-    document.getElementById('toggleSpinBtn').addEventListener('click', function() {
-      isSpinning = !isSpinning;
-      viewer.spin(isSpinning ? 0.5 : false);
-      this.textContent = isSpinning ? 'Auto-Spin: On' : 'Auto-Spin: Off';
-      this.classList.toggle('active', isSpinning);
-    });
-
-    document.getElementById('resetViewBtn').addEventListener('click', fitCamera);
-
-    document.getElementById('pdbSelect').addEventListener('change', function() {
-      loadPdbFile(this.value);
-    });
-
-    loadPdbFile('rg2_monomer_m3.pdb');
   </script>
 
 </body>
