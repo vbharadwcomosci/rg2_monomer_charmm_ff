@@ -10,7 +10,7 @@ authors:
   - family-names: "Bu"
     given-names: "Lintao"
 title: "RG-II monomer CHARMM force field and atomistic structural ensemble"
-version: 1.0.0
+version: 1.0.1
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25605593
