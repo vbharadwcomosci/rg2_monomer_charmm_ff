@@ -11,8 +11,6 @@ authors:
     given-names: "Lintao"
 title: "RG-II monomer CHARMM force field and atomistic structural ensemble"
 version: 1.0.1
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.25605593
+doi: 10.5281/zenodo.25605593
 date-released: 2026-12-24
 url: "https://github.com/vbharadwcomosci/rg2_monomer_charmm_ff"
