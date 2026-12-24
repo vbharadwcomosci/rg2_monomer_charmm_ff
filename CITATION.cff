@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this repo as below, in addition to the manuscript listed at the bottom of the repo"
+authors:
+  - family-names: "Crowley"
+    given-names: "Michael F."
+    orcid: "https://orcid.org/0000-0001-5163-9398"
+  - family-names: "Bharadwaj"
+    given-names: "Vivek S."
+    orcid: "https://orcid.org/0000-0001-5851-9807"
+  - family-names: "Bu"
+    given-names: "Lintao"
+
+title: "RG-II monomer CHARMM force field and atomistic structural ensemble"
+version: 1.0.0
+date-released: 2026-12-24
+url: "https://github.com/vbharadwcomosci/rg2_monomer_charmm_ff"
