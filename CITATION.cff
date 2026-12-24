@@ -9,8 +9,10 @@ authors:
     orcid: "https://orcid.org/0000-0001-5851-9807"
   - family-names: "Bu"
     given-names: "Lintao"
-
 title: "RG-II monomer CHARMM force field and atomistic structural ensemble"
 version: 1.0.0
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25605593
 date-released: 2026-12-24
 url: "https://github.com/vbharadwcomosci/rg2_monomer_charmm_ff"
