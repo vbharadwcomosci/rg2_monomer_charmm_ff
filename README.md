@@ -1,5 +1,5 @@
 # Atomistic configurational ensemble of the Rhamnogalacturonan-II (RG-II) Monomer
-[![DOI](https://zenodo.org/badge/github/974279615.svg)](https://doi.org/10.5281/zenodo.15786055)
+[![DOI](https://zenodo.org/badge/github/980845586.svg)](https://doi.org/10.5281/zenodo.25605592)
 <a href="https://vbharadwcomosci.github.io/rg2_monomer_charmm_ff/">
   <img align="right" width="340" alt="Interactive 3D Structure of RG-II Monomer" src="modelm3_movie2-ezgif.com-resize.gif">
 </a>
